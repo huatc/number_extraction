@@ -1,7 +1,7 @@
 /* Money Scanner service worker — caches the app shell and OCR engine
    so the app keeps working offline after the first use. */
-const CACHE = 'money-scanner-v1';
-const APP_SHELL = ['.', 'index.html', 'manifest.json', 'icon.svg', 'icon-maskable.svg'];
+const CACHE = 'money-scanner-v2';
+const APP_SHELL = ['.', 'index.html', 'app.js', 'styles.css', 'manifest.json', 'icon.svg', 'icon-maskable.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP_SHELL)));

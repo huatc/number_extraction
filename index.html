@@ -2,237 +2,89 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f766e">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Money Scanner</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<style>
-  :root {
-    --teal: #0f766e;
-    --teal-dark: #115e59;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --green: #16a34a;
-    --red: #dc2626;
-    --border: #e2e8f0;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-  }
-  header {
-    background: var(--teal);
-    color: #fff;
-    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 14px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.15);
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-  header svg { width: 26px; height: 26px; flex-shrink: 0; }
-  header h1 { font-size: 18px; font-weight: 600; }
-  main { flex: 1; padding: 16px; max-width: 560px; width: 100%; margin: 0 auto; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
-
-  /* ---------- Home / scan view ---------- */
-  .hero {
-    text-align: center;
-    padding: 36px 12px 28px;
-  }
-  .hero .big-icon {
-    width: 96px; height: 96px;
-    margin: 0 auto 18px;
-    background: #ccfbf1;
-    border-radius: 28px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .hero .big-icon svg { width: 52px; height: 52px; }
-  .hero h2 { font-size: 22px; margin-bottom: 8px; }
-  .hero p { color: var(--muted); font-size: 15px; line-height: 1.5; max-width: 320px; margin: 0 auto; }
-
-  .btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    border: none;
-    border-radius: 14px;
-    padding: 16px;
-    font-size: 17px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform .06s, opacity .15s;
-  }
-  .btn:active { transform: scale(.98); }
-  .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 4px 14px rgba(15,118,110,.35); }
-  .btn-secondary { background: #fff; color: var(--teal); border: 2px solid var(--teal); margin-top: 12px; }
-  .btn svg { width: 22px; height: 22px; }
-
-  /* ---------- Progress ---------- */
-  .progress-wrap { margin-top: 24px; display: none; }
-  .progress-wrap.active { display: block; }
-  .progress-label { font-size: 14px; color: var(--muted); margin-bottom: 8px; text-align: center; }
-  .progress-bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: var(--teal); border-radius: 99px; transition: width .25s; }
-
-  /* ---------- Results view ---------- */
-  .preview-img {
-    width: 100%;
-    max-height: 220px;
-    object-fit: contain;
-    border-radius: 14px;
-    background: #0f172a;
-    margin-bottom: 16px;
-  }
-  .total-card {
-    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
-    color: #fff;
-    border-radius: 18px;
-    padding: 22px 20px;
-    text-align: center;
-    margin-bottom: 16px;
-    box-shadow: 0 6px 18px rgba(15,118,110,.3);
-  }
-  .total-card .label { font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; opacity: .85; }
-  .total-card .amount { font-size: 40px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .total-card .count { font-size: 13px; opacity: .85; margin-top: 6px; }
-
-  .section-title {
-    font-size: 13px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--muted);
-    margin: 18px 4px 8px;
-  }
-  .amount-list { display: flex; flex-direction: column; gap: 8px; }
-  .amount-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 13px 14px;
-    cursor: pointer;
-    user-select: none;
-  }
-  .amount-item .check {
-    width: 24px; height: 24px;
-    border-radius: 8px;
-    border: 2px solid var(--teal);
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    color: #fff;
-    font-size: 15px;
-    background: var(--teal);
-  }
-  .amount-item.excluded .check { background: transparent; color: transparent; border-color: #cbd5e1; }
-  .amount-item .value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .amount-item.excluded .value { color: var(--muted); text-decoration: line-through; }
-  .amount-item .raw { margin-left: auto; font-size: 12px; color: var(--muted); }
-
-  .empty-state {
-    text-align: center;
-    padding: 30px 16px;
-    color: var(--muted);
-    background: var(--card);
-    border: 1px dashed var(--border);
-    border-radius: 14px;
-    font-size: 15px;
-    line-height: 1.5;
-  }
-
-  details.raw-text { margin-top: 16px; }
-  details.raw-text summary { font-size: 13px; color: var(--muted); cursor: pointer; padding: 6px 4px; }
-  details.raw-text pre {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 12px;
-    white-space: pre-wrap;
-    word-break: break-word;
-    max-height: 200px;
-    overflow-y: auto;
-    margin-top: 6px;
-  }
-  .actions { margin-top: 20px; }
-  .hidden { display: none !important; }
-</style>
 </head>
 <body>
 
-<header>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
-    <circle cx="12" cy="12" r="3.5"/><path d="M12 10.5v3M10.8 11.2h2.4"/>
-  </svg>
-  <h1>Money Scanner</h1>
-</header>
+<!-- ============ CAMERA VIEW (default, Snapchat-style) ============ -->
+<section id="view-camera">
+  <video id="camera-feed" autoplay playsinline muted></video>
 
-<main>
-  <!-- ============ HOME VIEW ============ -->
-  <section id="view-home">
-    <div class="hero">
-      <div class="big-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-          <circle cx="12" cy="13" r="4"/>
-        </svg>
-      </div>
-      <h2>Scan an image</h2>
-      <p>Take a photo of a receipt, bill, or any document. I'll find every money amount and add them up for you.</p>
-    </div>
+  <div class="cam-header">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+      <circle cx="12" cy="12" r="3.5"/><path d="M12 10.5v3M10.8 11.2h2.4"/>
+    </svg>
+    <span>Money Scanner</span>
+  </div>
 
-    <button class="btn btn-primary" id="btn-camera">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- shown only if the camera can't start -->
+  <div id="cam-fallback" class="hidden">
+    <div class="fallback-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-        <circle cx="12" cy="13" r="4"/>
+        <circle cx="12" cy="13" r="4"/><path d="m3 3 18 18"/>
       </svg>
-      Take Photo
-    </button>
-    <button class="btn btn-secondary" id="btn-gallery">
+    </div>
+    <h2>Live camera unavailable</h2>
+    <p>No problem — you can still snap a photo or pick one from your gallery.</p>
+    <button class="btn btn-light" id="btn-fallback-camera">Take Photo</button>
+    <button class="btn btn-outline" id="btn-fallback-gallery">Choose from Gallery</button>
+  </div>
+
+  <div class="cam-controls">
+    <button class="cam-side-btn" id="btn-gallery" aria-label="Choose from gallery">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
       </svg>
-      Choose from Gallery
     </button>
+    <button id="btn-shutter" aria-label="Take photo"><div class="shutter-inner"></div></button>
+    <button class="cam-side-btn" id="btn-stats" aria-label="View insights">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="4" width="3" height="14" rx="1"/>
+      </svg>
+    </button>
+  </div>
 
-    <!-- capture="environment" opens the rear camera directly on mobile -->
-    <input type="file" id="input-camera" accept="image/*" capture="environment" class="hidden">
-    <input type="file" id="input-gallery" accept="image/*" class="hidden">
+  <input type="file" id="input-camera" accept="image/*" capture="environment" class="hidden">
+  <input type="file" id="input-gallery" accept="image/*" class="hidden">
+</section>
 
-    <div class="progress-wrap" id="progress-wrap">
-      <div class="progress-label" id="progress-label">Reading image…</div>
-      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-    </div>
-  </section>
+<!-- ============ PROCESSING OVERLAY ============ -->
+<div id="overlay-processing" class="hidden">
+  <img id="frozen-frame" alt="">
+  <div class="processing-box">
+    <div class="spinner"></div>
+    <div class="progress-label" id="progress-label">Reading image…</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+</div>
 
-  <!-- ============ RESULTS VIEW ============ -->
-  <section id="view-results" class="hidden">
+<!-- ============ RESULTS VIEW ============ -->
+<section id="view-results" class="hidden">
+  <div class="results-header">
+    <span>Scan Results</span>
+    <button class="icon-btn" id="btn-close-results" aria-label="Back to camera">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="results-body">
     <img id="preview-img" class="preview-img" alt="Scanned image">
 
     <div class="total-card">
       <div class="label">Total</div>
       <div class="amount" id="total-amount">0.00</div>
       <div class="count" id="total-count"></div>
+      <div class="saved-badge" id="saved-badge">✓ Saved to history</div>
     </div>
 
     <div class="section-title">Detected amounts — tap to include/exclude</div>
@@ -246,165 +98,60 @@
     <div class="actions">
       <button class="btn btn-primary" id="btn-rescan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+          <circle cx="12" cy="13" r="4"/>
         </svg>
         Scan Another
       </button>
     </div>
-  </section>
-</main>
+  </div>
+</section>
 
-<script>
-/* ================= Money extraction =================
-   Finds numbers with exactly two decimal digits after a
-   period or comma, e.g. 12.34 / 12,34 / 1,234.56 / 1.234,56 */
-function extractMoney(text) {
-  // (leading boundary)(integer part with optional thousands groups)(decimal sep + 2 digits)(not followed by a digit)
-  const re = /(^|[^\d.,])((?:\d{1,3}(?:[.,]\d{3})+|\d+)[.,]\d{2})(?!\d)/g;
-  const results = [];
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    const raw = m[2];
-    const value = normalizeAmount(raw);
-    if (value !== null) results.push({ raw, value, included: true });
-  }
-  return results;
-}
+<!-- ============ STATS / INSIGHTS VIEW (Garmin-style) ============ -->
+<section id="view-stats" class="hidden">
+  <div class="stats-header">
+    <button class="icon-btn" id="btn-close-stats" aria-label="Back to camera">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <span>Insights</span>
+  </div>
+  <div class="stats-body">
 
-/* Normalize "1.234,56" or "1,234.56" or "12,34" -> 1234.56 / 12.34 */
-function normalizeAmount(raw) {
-  const decSep = raw[raw.length - 3];           // char before the 2 decimal digits
-  if (decSep !== '.' && decSep !== ',') return null;
-  const intPart = raw.slice(0, -3).replace(/[.,]/g, '');
-  const decPart = raw.slice(-2);
-  const value = parseFloat(intPart + '.' + decPart);
-  return isFinite(value) ? value : null;
-}
+    <div class="summary-row">
+      <div class="summary-card"><div class="s-label">Today</div><div class="s-value" id="sum-today">0.00</div><div class="s-sub" id="cnt-today"></div></div>
+      <div class="summary-card"><div class="s-label">7 Days</div><div class="s-value" id="sum-week">0.00</div><div class="s-sub" id="cnt-week"></div></div>
+      <div class="summary-card"><div class="s-label">All Time</div><div class="s-value" id="sum-all">0.00</div><div class="s-sub" id="cnt-all"></div></div>
+    </div>
 
-/* ================= Image preprocessing =================
-   Upscale small images and boost contrast in grayscale to
-   give the OCR engine a cleaner input. */
-function preprocessImage(img) {
-  const MAX = 1800;
-  let { width, height } = img;
-  const scale = Math.min(MAX / Math.max(width, height), 2.5);
-  if (scale > 1 || Math.max(width, height) > MAX) {
-    width = Math.round(width * Math.min(scale, MAX / Math.max(width, height)));
-    height = Math.round(height * Math.min(scale, MAX / Math.max(width, height)));
-  }
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(img, 0, 0, width, height);
+    <div id="stats-empty" class="stats-empty hidden">
+      No scans saved yet.<br>Scan a receipt and your insights will appear here.
+    </div>
 
-  const data = ctx.getImageData(0, 0, width, height);
-  const px = data.data;
-  for (let i = 0; i < px.length; i += 4) {
-    let g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-    g = (g - 128) * 1.25 + 128;                 // mild contrast boost
-    g = Math.max(0, Math.min(255, g));
-    px[i] = px[i + 1] = px[i + 2] = g;
-  }
-  ctx.putImageData(data, 0, 0);
-  return canvas;
-}
+    <div id="stats-charts">
+      <div class="chart-card">
+        <div class="chart-title">Money Scanned <span>by day of week</span></div>
+        <div class="chart" id="chart-dow"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Last 7 Days <span>daily totals</span></div>
+        <div class="chart" id="chart-7day"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Time of Day <span>when you scan</span></div>
+        <div class="chart" id="chart-hour"></div>
+      </div>
 
-/* ================= OCR ================= */
-let ocrWorker = null;
-async function getWorker(onProgress) {
-  if (ocrWorker) return ocrWorker;
-  ocrWorker = await Tesseract.createWorker('eng', 1, {
-    logger: m => {
-      if (m.status === 'recognizing text') onProgress(m.progress);
-    }
-  });
-  return ocrWorker;
-}
+      <div class="chart-card">
+        <div class="chart-title">Recent Scans</div>
+        <div class="recent-list" id="recent-list"></div>
+      </div>
 
-/* ================= App state & UI ================= */
-const $ = id => document.getElementById(id);
-let amounts = [];
+      <button class="btn btn-danger" id="btn-clear-history">Clear All Data</button>
+    </div>
 
-$('btn-camera').addEventListener('click', () => $('input-camera').click());
-$('btn-gallery').addEventListener('click', () => $('input-gallery').click());
-$('input-camera').addEventListener('change', e => handleFile(e.target.files[0]));
-$('input-gallery').addEventListener('change', e => handleFile(e.target.files[0]));
-$('btn-rescan').addEventListener('click', () => {
-  $('view-results').classList.add('hidden');
-  $('view-home').classList.remove('hidden');
-  $('input-camera').value = '';
-  $('input-gallery').value = '';
-});
+  </div>
+</section>
 
-async function handleFile(file) {
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  const img = new Image();
-  img.onload = () => runScan(img, url);
-  img.onerror = () => { alert('Could not read that image. Please try again.'); URL.revokeObjectURL(url); };
-  img.src = url;
-}
-
-async function runScan(img, url) {
-  setProgress(0, 'Loading OCR engine…');
-  $('progress-wrap').classList.add('active');
-  try {
-    const canvas = preprocessImage(img);
-    const worker = await getWorker(p => setProgress(p, 'Reading numbers… ' + Math.round(p * 100) + '%'));
-    setProgress(0.02, 'Reading numbers…');
-    const { data } = await worker.recognize(canvas);
-    showResults(data.text || '', url);
-  } catch (err) {
-    console.error(err);
-    alert('Scanning failed: ' + err.message + '\nCheck your internet connection (needed on first use) and try again.');
-  } finally {
-    $('progress-wrap').classList.remove('active');
-  }
-}
-
-function setProgress(frac, label) {
-  $('progress-fill').style.width = Math.round(frac * 100) + '%';
-  $('progress-label').textContent = label;
-}
-
-function showResults(text, imgUrl) {
-  amounts = extractMoney(text);
-  $('preview-img').src = imgUrl;
-  $('raw-text').textContent = text.trim() || '(no text detected)';
-  renderAmounts();
-  $('view-home').classList.add('hidden');
-  $('view-results').classList.remove('hidden');
-  window.scrollTo(0, 0);
-}
-
-function renderAmounts() {
-  const list = $('amount-list');
-  list.innerHTML = '';
-  if (amounts.length === 0) {
-    list.innerHTML = '<div class="empty-state">No money amounts found.<br>Try a sharper, well-lit photo taken straight-on.</div>';
-  } else {
-    amounts.forEach((a, i) => {
-      const item = document.createElement('div');
-      item.className = 'amount-item' + (a.included ? '' : ' excluded');
-      item.innerHTML =
-        '<div class="check">✓</div>' +
-        '<div class="value">' + a.value.toFixed(2) + '</div>' +
-        '<div class="raw">saw “' + a.raw + '”</div>';
-      item.addEventListener('click', () => { a.included = !a.included; renderAmounts(); });
-      list.appendChild(item);
-    });
-  }
-  const included = amounts.filter(a => a.included);
-  const total = included.reduce((s, a) => s + a.value, 0);
-  $('total-amount').textContent = total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  $('total-count').textContent = included.length + ' of ' + amounts.length + ' amounts included';
-}
-
-/* ================= PWA ================= */
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>
